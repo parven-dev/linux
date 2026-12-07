@@ -1,1 +1,2 @@
-
+fdisk /dev/sdb
+# this will show all parts 
