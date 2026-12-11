@@ -1,0 +1,27 @@
+# --- 1. INSPECT & MONITOR ---
+free -h                              # Show RAM and swap size, used, and available/free
+swapon --show                        # Show active swap devices/files and priorities
+cat /proc/swaps                      # Show raw kernel swap status
+sysctl vm.swappiness                 # Show current vm.swappiness value
+vmstat 1                             # Watch live paging: si (swap-in) and so (swap-out)
+
+# --- 2. TUNE SWAPPINESS (Lower = less eager to swap) ---
+sudo sysctl -w vm.swappiness=10      # Set for current session only
+echo "vm.swappiness = 10" | sudo tee /etc/sysctl.d/99-swappiness.conf
+sudo sysctl --system                 # Persist across reboots and apply now
+
+# --- 3. CREATE & ENABLE A 1G SWAP FILE ---
+sudo fallocate -l 1G /swapfile       # Allocate 1G file (fallback: dd if=/dev/zero of=/swapfile bs=1M count=1024)
+sudo chmod 600 /swapfile             # Restrict permissions to root only
+sudo mkswap /swapfile                # Format file as Linux swap space
+sudo swapon /swapfile                # Enable swap (optional priority: --priority 20)
+
+# --- 4. PERSIST ACROSS REBOOTS (/etc/fstab) ---
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+sudo systemctl daemon-reload
+sudo swapon --all                    # Test and activate /etc/fstab swap entries
+
+# --- 5. DISABLE & REMOVE SWAP ---
+sudo swapoff /swapfile               # Move swapped pages back to RAM and disable
+sudo swapoff -a                      # Disable all active swaps (ensure enough free RAM)
+sudo rm -f /swapfile                 # Remove swap file (run swapoff first)
