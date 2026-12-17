@@ -1,2 +1,3 @@
-fdisk /dev/sdb
-# this will show all parts 
+pvcreate 
+vgcreate
+lvcreate
